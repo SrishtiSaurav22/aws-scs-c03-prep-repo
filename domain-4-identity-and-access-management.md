@@ -340,6 +340,42 @@ This means that AWS looks at **every single value** the user or service sends in
 
 * <u>Every request value must be accounted for:</u> If the incoming request passes 3 values (e.g. tags: `dev`,`test`, `staging`), AWS checks _all three of them_.
 * <u>Against your policy values:</u> Your policy lists an allowed set of values (e.g. `["dev", "test"]`).
-* <u>Match rule:</u> Every single value in the request must match _at least one_ value listed in your policy.
+* <u>Match rule:</u> Every single value in the request must match _at least one_ value listed in your policy. What happens if even one request value isn't in your policy? The condition fails. In the example above, `staging` is not in the policy `["dev", "test"]`, so the entire condition evaluates to **false**.
+
+#### 17. Multi-valued context key examples
+
+[+] [https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition_examples-multi-valued-context-keys.html](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition_examples-multi-valued-context-keys.html)
+
+Keys that I found a bit confusing:  
+* **Bool**: Check for boolean value  
+
+```
+"Bool": {
+  "aws:SecureTransport": "false"
+}
+```
+* **IpAddress / NotIpAddress (CIDR Format):**  
+  * Resolves to the IP address that the request originates from
+  * Public IP only - IpAddress does NOT apply to requests through VPC endpoints
+  ```
+  "IpAddress": {
+    "aws:SourceIp": "203.0.113.0/24"
+  }
+  ```
+**NOTE:**  
+When using a global AWS service, the aws:RequestedRegion in IAM conditions is always us-east-1
+
+#### 18. IAM Conditions: PrincipalArn
+
+* This is for principals that make the relevant request
+* **NOTE:** For IAM roles, the request context returns the ARN of the role, not the ARN of the user that assumed the role.
+* Principals allowed:  
+  * Root user
+  * IAM Role
+  * IAM User
+  * STS federated user session
+
+#### 19. IAM Conditions: SourceArn
+
 
 
